@@ -6,6 +6,7 @@
 
 #include "wtf/allocator/partitions.h"
 #include "wtf/text/ascii_fast_path.h"
+#include "wtf/text/atomic_string_table.h"
 
 namespace WTF {
 
@@ -89,9 +90,13 @@ scoped_refptr<StringImpl> StringImpl::Create8BitIfPossible(const UChar* characte
   return impl;
 }
 
+unsigned StringImpl::HashSlowCaseForVerification() const {
+  return Is8Bit() ? StringHasher::ComputeHashAndMaskTop8Bits(Characters8(), length_)
+                  : StringHasher::ComputeHashAndMaskTop8Bits(Characters16(), length_);
+}
+
 unsigned StringImpl::HashSlowCase() const {
-  unsigned hash = Is8Bit() ? StringHasher::ComputeHashAndMaskTop8Bits(Characters8(), length_)
-                           : StringHasher::ComputeHashAndMaskTop8Bits(Characters16(), length_);
+  unsigned hash = HashSlowCaseForVerification();
   DCHECK(hash);
   DCHECK(!(hash & ~kHashMask));
   hash_and_flags_.fetch_or(hash, std::memory_order_relaxed);
@@ -141,7 +146,9 @@ scoped_refptr<StringImpl> StringImpl::Substring(wtf_size_t start, wtf_size_t len
 
 void StringImpl::Destroy() const {
   DCHECK(!IsStatic());
-  // Step 14 起：若 IsAtomic()，需先从 AtomicStringTable 中移除。
+  // 原子串在表中有一个弱指针，释放前必须先摘掉（必须在创建它的线程上，见 AtomicStringTable）。
+  if (IsAtomic())
+    AtomicStringTable::Instance().Remove(const_cast<StringImpl*>(this));
   this->~StringImpl();
   Partitions::BufferFree(const_cast<StringImpl*>(this));
 }

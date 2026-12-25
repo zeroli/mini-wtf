@@ -86,6 +86,13 @@ class StringImpl {
       return hash;
     return HashSlowCase();
   }
+  // 调用方已经算好哈希（例如 AtomicStringTable 查找时）时直接写入，避免重复计算。
+  void SetHash(unsigned hash) const {
+    DCHECK(!HasHash());
+    DCHECK(hash && !(hash & ~kHashMask));
+    hash_and_flags_.fetch_or(hash, std::memory_order_relaxed);
+    DCHECK_EQ(hash, HashSlowCaseForVerification());
+  }
 
   // ---- 原子化标志（Step 14 AtomicString 使用） ----
   bool IsAtomic() const { return LoadFlags() & kIsAtomic; }
@@ -149,6 +156,7 @@ class StringImpl {
 
   uint32_t LoadFlags() const { return hash_and_flags_.load(std::memory_order_relaxed); }
   unsigned HashSlowCase() const;
+  unsigned HashSlowCaseForVerification() const;
   void ComputeASCIIFlags() const;
   void Destroy() const;
 
