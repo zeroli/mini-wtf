@@ -24,3 +24,4 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 | 00 | [架构与工程骨架](docs/00-architecture.md) |
 | 01 | [基础层：宏、断言、数学、溢出检查](docs/01-base.md) |
 | 02 | [线程层：线程身份、锁、ThreadSpecific](docs/02-threading.md) |
+| 03 | [内存层：PartitionAlloc-lite](docs/03-partition-alloc.md) |
