@@ -10,6 +10,9 @@ namespace WTF {
 // 返回库版本字符串，用于验证链接正常。
 const char* Version();
 
+// 初始化 WTF：必须在主线程、在使用任何 WTF 设施之前调用一次。
+void Initialize();
+
 }  // namespace WTF
 
 #endif  // WTF_WTF_H_
