@@ -29,3 +29,4 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 | 05 | [容器层：VectorTraits 与 Vector](docs/05-vector.md) |
 | 06 | [容器层：环形缓冲区 Deque](docs/06-deque.md) |
 | 07 | [哈希函数与 HashTraits](docs/07-hash-traits.md) |
+| 08 | [开放寻址 HashTable 与 HashSet](docs/08-hash-table.md) |
