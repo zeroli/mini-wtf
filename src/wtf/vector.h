@@ -387,8 +387,10 @@ void Vector<T, c>::MoveFrom(Vector&& other) {
     buffer_ = other.buffer_;
     capacity_ = other.capacity_;
     size_ = other.size_;
-  } else {
+  } else if constexpr (c > 0) {
     // 对方用的是内联缓冲区：只能逐个搬元素（内联容量相同，必然放得下）。
+    // c == 0 时没有内联缓冲区，这条路径只会遇到空 Vector；用 if constexpr 剪掉，
+    // 免得 GCC 在 Release 下对"空指针 memcpy"误报 -Wnonnull。
     TypeOperations::Move(other.begin(), other.end(), begin());
     size_ = other.size_;
   }

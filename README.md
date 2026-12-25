@@ -31,3 +31,4 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 | 07 | [哈希函数与 HashTraits](docs/07-hash-traits.md) |
 | 08 | [开放寻址 HashTable 与 HashSet](docs/08-hash-table.md) |
 | 09 | [HashMap、HashCountedSet 与 HashTranslator](docs/09-hash-map.md) |
+| 10 | [LinkedHashSet 与 VectorBackedLinkedList](docs/10-linked-hash-set.md) |
