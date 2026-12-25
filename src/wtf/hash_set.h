@@ -70,6 +70,22 @@ class HashSet {
 
   void swap(HashSet& other) { impl_.swap(other.impl_); }
 
+  // ---- HashTranslator 异构查找/插入 ----
+  // Translator 需提供：GetHash(const T&)、Equal(const ValueType&, const T&)，
+  // 插入时还需 Translate(ValueType& location, T&& key)——仅在元素不存在时调用一次。
+  template <typename Translator, typename T>
+  iterator Find(const T& key) const {
+    return impl_.template Find<TranslatorAdapter<Translator>>(key);
+  }
+  template <typename Translator, typename T>
+  bool Contains(const T& key) const {
+    return impl_.template Contains<TranslatorAdapter<Translator>>(key);
+  }
+  template <typename Translator, typename T>
+  AddResult AddWithTranslator(T&& key) {
+    return impl_.template insert<TranslatorAdapter<Translator>>(std::forward<T>(key), nullptr);
+  }
+
   friend bool operator==(const HashSet& a, const HashSet& b) {
     if (a.size() != b.size())
       return false;
@@ -82,6 +98,18 @@ class HashSet {
   friend bool operator!=(const HashSet& a, const HashSet& b) { return !(a == b); }
 
  private:
+  template <typename Translator>
+  struct TranslatorAdapter {
+    template <typename T>
+    static unsigned GetHash(const T& key) { return Translator::GetHash(key); }
+    template <typename T, typename U>
+    static bool Equal(const T& a, const U& b) { return Translator::Equal(a, b); }
+    template <typename T, typename U>
+    static void Translate(ValueType& location, T&& key, U&&) {
+      Translator::Translate(location, std::forward<T>(key));
+    }
+  };
+
   HashTableType impl_;
 };
 

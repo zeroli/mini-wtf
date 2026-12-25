@@ -30,3 +30,4 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 | 06 | [容器层：环形缓冲区 Deque](docs/06-deque.md) |
 | 07 | [哈希函数与 HashTraits](docs/07-hash-traits.md) |
 | 08 | [开放寻址 HashTable 与 HashSet](docs/08-hash-table.md) |
+| 09 | [HashMap、HashCountedSet 与 HashTranslator](docs/09-hash-map.md) |

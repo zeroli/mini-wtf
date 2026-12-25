@@ -39,8 +39,9 @@
 
 namespace WTF {
 
-// 主模板不定义：没有特化的类型放进哈希表会得到"不完整类型"编译错误，
-// 提醒使用者为自定义类型特化 HashTraits。
+// 主模板见下方 GenericHashTraits：提供 EmptyValue() = T() 等通用能力，
+// 足以作为 HashMap 的"值"类型；但没有 GetHash/墓碑，作为键使用时会编译失败，
+// 提醒使用者为自定义键类型特化 HashTraits。
 template <typename T, typename Enable = void>
 struct HashTraits;
 
@@ -57,6 +58,15 @@ struct GenericHashTraitsBase {
 
   static bool Equal(const T& a, const T& b) { return a == b; }
 };
+
+template <typename T>
+struct GenericHashTraits : GenericHashTraitsBase<T> {
+  static T EmptyValue() { return T(); }
+  static bool IsEmptyValue(const T& value) { return value == EmptyValue(); }
+};
+
+template <typename T, typename Enable>
+struct HashTraits : GenericHashTraits<T> {};
 
 // ---------------------------------------------------------------------------
 // 整数：空 = 0，墓碑 = -1（无符号即 max）。
