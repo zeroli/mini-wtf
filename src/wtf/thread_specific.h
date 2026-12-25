@@ -7,8 +7,8 @@
 //
 // 实现（教学版，模拟 pthread_key_create 的原理）：
 //   1. 每个 ThreadSpecific 实例在构造时分配一个全局唯一的 key（槽号）。
-//   2. 每个线程拥有一个 thread_local 的槽数组 slots[key] -> T*。
-//   3. 线程退出时，thread_local 槽数组的析构函数逆序销毁所有 T。
+//   2. 每个线程拥有一个槽数组 slots[key] -> T*（通过 pthread key 或 MSVC thread_local 定位）。
+//   3. 线程退出时，槽数组被销毁，逆序销毁所有 T。
 //
 // Blink 真实实现还对主线程做了特殊优化：主线程的值直接存在 ThreadSpecific
 // 对象内部（main_thread_storage_），访问时省去 TLS 查找。

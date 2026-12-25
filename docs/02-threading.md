@@ -65,6 +65,13 @@ ALWAYS_INLINE void Acquire() {
 并针对主线程做了优化：主线程的值存放在 `ThreadSpecific` 对象内部，避免 TLS 查找。
 后续 step 14 的 `AtomicStringTable` 就是一个每线程对象。
 
+> **修正（step 13 之后）**：最初的槽数组是一个带析构函数的 `thread_local ThreadSlots`。
+> 在 MinGW 上，`thread_local` 由 emutls 模拟，线程退出时 emutls 可能**先释放变量存储，
+> 再运行析构函数**，导致析构函数读到已释放的内存。这个问题只在 gdb 的调试堆下才暴露
+> （指针变成 `0xfeeefeeefeeefeee`）。现在非 MSVC 平台改为 `pthread_key_create`，
+> 由 key 析构函数 `delete` 槽数组；MSVC 仍使用 `thread_local`。
+> 教训：带非平凡析构函数的 `thread_local` 在跨平台基础库中要慎用，Blink 同样直接使用 OS TLS。
+
 ## 测试
 
 `tests/threading_test.cc`：主线程判断、线程 ID 唯一性、ThreadChecker 解绑/重绑、

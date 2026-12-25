@@ -3,6 +3,10 @@
 #include <atomic>
 #include <vector>
 
+#if !defined(_MSC_VER)
+#include <pthread.h>
+#endif
+
 namespace WTF {
 namespace internal {
 
@@ -15,7 +19,7 @@ struct Slot {
   ThreadSpecificDestructor destructor = nullptr;
 };
 
-// 每个线程一个槽数组；线程退出时其析构函数负责清理。
+// 每个线程一个槽数组；线程退出时负责清理。
 class ThreadSlots {
  public:
   ~ThreadSlots() {
@@ -39,7 +43,41 @@ class ThreadSlots {
   std::vector<Slot> slots_;
 };
 
+#if defined(_MSC_VER)
+
+// MSVC 的 thread_local 析构顺序可靠，直接使用。
 thread_local ThreadSlots t_slots;
+ThreadSlots* CurrentSlots() {
+  return &t_slots;
+}
+
+#else
+
+// MinGW 的 thread_local 基于 emutls：线程退出时，emutls 可能先释放变量的存储，
+// 然后才运行其析构函数（析构函数读到已释放的内存，Debug 堆下表现为 0xfeeefeee）。
+// 因此非 MSVC 平台完全不用 thread_local，而是使用 pthread key 及其析构函数，
+// 这也是 Blink 在 POSIX 上的做法（pthread_key_create）。
+pthread_key_t SlotsKey() {
+  static const pthread_key_t key = [] {
+    pthread_key_t k;
+    // 线程退出时 pthread 已把该 key 的值置空，再调用析构函数。若析构期间又访问了
+    // ThreadSpecific，会创建新的 ThreadSlots，pthread 会再调用一轮析构。
+    pthread_key_create(&k, [](void* p) { delete static_cast<ThreadSlots*>(p); });
+    return k;
+  }();
+  return key;
+}
+
+ThreadSlots* CurrentSlots() {
+  auto* slots = static_cast<ThreadSlots*>(pthread_getspecific(SlotsKey()));
+  if (!slots) {
+    slots = new ThreadSlots();
+    pthread_setspecific(SlotsKey(), slots);
+  }
+  return slots;
+}
+
+#endif
 
 }  // namespace
 
@@ -48,13 +86,13 @@ size_t AllocateThreadSpecificKey() {
 }
 
 void* GetThreadSpecific(size_t key) {
-  Slot* slot = t_slots.Find(key);
+  Slot* slot = CurrentSlots()->Find(key);
   return slot ? slot->value : nullptr;
 }
 
 void SetThreadSpecific(size_t key, void* value,
                        ThreadSpecificDestructor destructor) {
-  Slot& slot = t_slots.Ensure(key);
+  Slot& slot = CurrentSlots()->Ensure(key);
   slot.value = value;
   slot.destructor = destructor;
 }
