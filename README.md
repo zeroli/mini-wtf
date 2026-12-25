@@ -33,3 +33,4 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 | 09 | [HashMap、HashCountedSet 与 HashTranslator](docs/09-hash-map.md) |
 | 10 | [LinkedHashSet 与 VectorBackedLinkedList](docs/10-linked-hash-set.md) |
 | 11 | [Unicode 基础：ASCIICType、ASCII 快速路径与 UTF-8 编解码](docs/11-unicode.md) |
+| 12 | [StringImpl 与 StringView](docs/12-string-impl.md) |
