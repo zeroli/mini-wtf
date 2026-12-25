@@ -1,0 +1,24 @@
+# mini-wtf
+
+一个用于学习的 Blink **WTF**（Web Template Framework）C++17 复刻版本。
+
+- 总体设计见 [docs/00-architecture.md](docs/00-architecture.md)
+- 每一步对应一个 git tag（`step-NN-xxx`）和一篇 `docs/NN-xxx.md` 文档，
+  可以 `git checkout step-05-vector` 回到任意一步阅读当时的代码。
+
+## 构建
+
+依赖：GCC（MinGW-w64）/ Clang，CMake ≥ 3.16，Ninja。
+
+```powershell
+./build.ps1                 # Debug 构建并运行全部单元测试
+./build.ps1 -Filter Vector  # 只跑部分测试
+# 若系统禁止执行脚本：
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+## 文档索引
+
+| 步骤 | 文档 |
+| --- | --- |
+| 00 | [架构与工程骨架](docs/00-architecture.md) |
