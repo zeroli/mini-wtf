@@ -20,12 +20,17 @@
 
 namespace WTF {
 
+class String;
+
 class StringView {
   DISALLOW_NEW();
 
  public:
   // 空视图（IsNull() 为真）。
   StringView() : impl_(StringImpl::Empty()) {}
+
+  // 来自 String（定义在 wtf_string.h，避免循环包含）。
+  StringView(const String& string);  // NOLINT
 
   // 来自 StringImpl；impl 为空指针时得到空视图。
   StringView(const StringImpl* impl) {  // NOLINT
