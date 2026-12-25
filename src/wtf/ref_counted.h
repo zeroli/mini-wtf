@@ -21,6 +21,7 @@
 #include <utility>
 
 #include "wtf/assertions.h"
+#include "wtf/hash_table_deleted_value_type.h"
 #include "wtf/threading.h"
 
 template <typename T>
@@ -223,6 +224,11 @@ class scoped_refptr {
   template <typename U, typename = std::enable_if_t<std::is_convertible_v<U*, T*>>>
   scoped_refptr(scoped_refptr<U>&& r) noexcept : ptr_(r.release()) {}  // NOLINT
 
+  // 哈希表墓碑：存一个不可能的指针值 -1，不触碰引用计数；墓碑永远不会被析构。
+  explicit scoped_refptr(WTF::HashTableDeletedValueType)
+      : ptr_(HashTableDeletedValue()) {}
+  bool IsHashTableDeletedValue() const { return ptr_ == HashTableDeletedValue(); }
+
   ~scoped_refptr() {
     if (ptr_)
       ptr_->Release();
@@ -272,6 +278,8 @@ class scoped_refptr {
 
   // 领养构造：不 +1。
   scoped_refptr(T* p, WTF::AdoptRefTag) : ptr_(p) {}
+
+  static T* HashTableDeletedValue() { return reinterpret_cast<T*>(-1); }
 
   T* ptr_ = nullptr;
 };

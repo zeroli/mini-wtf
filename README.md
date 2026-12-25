@@ -28,3 +28,4 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 | 04 | [对象层：引用计数与弱引用](docs/04-ref-counted.md) |
 | 05 | [容器层：VectorTraits 与 Vector](docs/05-vector.md) |
 | 06 | [容器层：环形缓冲区 Deque](docs/06-deque.md) |
+| 07 | [哈希函数与 HashTraits](docs/07-hash-traits.md) |
