@@ -26,3 +26,4 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 | 02 | [线程层：线程身份、锁、ThreadSpecific](docs/02-threading.md) |
 | 03 | [内存层：PartitionAlloc-lite](docs/03-partition-alloc.md) |
 | 04 | [对象层：引用计数与弱引用](docs/04-ref-counted.md) |
+| 05 | [容器层：VectorTraits 与 Vector](docs/05-vector.md) |
