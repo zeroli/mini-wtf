@@ -13,6 +13,7 @@
 ```powershell
 ./build.ps1                 # Debug 构建并运行全部单元测试
 ./build.ps1 -Filter Vector  # 只跑部分测试
+./build.ps1 -Config Release -Bench  # Release 构建并运行微基准（见 docs/18）
 # 若系统禁止执行脚本：
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
@@ -39,3 +40,4 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 | 15 | [StringBuilder](docs/15-string-builder.md) |
 | 16 | [OnceCallback / RepeatingCallback 与 Bind](docs/16-functional.md) |
 | 17 | [BitVector 与 BloomFilter](docs/17-bit-vector-bloom-filter.md) |
+| 18 | [微基准与全项目总结](docs/18-benchmark.md) |
