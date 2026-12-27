@@ -36,3 +36,4 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 | 12 | [StringImpl 与 StringView](docs/12-string-impl.md) |
 | 13 | [WTF::String](docs/13-string.md) |
 | 14 | [AtomicString 与 AtomicStringTable](docs/14-atomic-string.md) |
+| 15 | [StringBuilder](docs/15-string-builder.md) |

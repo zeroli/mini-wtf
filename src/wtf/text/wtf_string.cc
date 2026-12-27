@@ -7,7 +7,9 @@
 #include <limits>
 #include <ostream>
 
+#include "wtf/dtoa.h"
 #include "wtf/text/ascii_fast_path.h"
+#include "wtf/text/integer_to_string_conversion.h"
 #include "wtf/text/unicode.h"
 #include "wtf/text/utf8.h"
 
@@ -419,28 +421,6 @@ void String::Split(UChar separator, bool allow_empty_entries, Vector<String>& re
 
 namespace {
 
-template <typename UnsignedType>
-String UnsignedToString(UnsignedType value, bool negative) {
-  LChar buffer[24];
-  LChar* end = buffer + sizeof(buffer);
-  LChar* p = end;
-  do {
-    *--p = static_cast<LChar>('0' + value % 10);
-    value /= 10;
-  } while (value);
-  if (negative)
-    *--p = '-';
-  return String(p, static_cast<wtf_size_t>(end - p));
-}
-
-template <typename SignedType>
-String SignedToString(SignedType value) {
-  using U = std::make_unsigned_t<SignedType>;
-  // 先转成无符号再取负：避免对 INT_MIN 取负溢出（未定义行为）。
-  U magnitude = value < 0 ? static_cast<U>(0) - static_cast<U>(value) : static_cast<U>(value);
-  return UnsignedToString(magnitude, value < 0);
-}
-
 // 解析整数：[空白][+|-]数字+[空白]。用无符号累加并在每一步检查溢出。
 template <typename IntType, typename CharType>
 IntType ParseInteger(const CharType* chars, wtf_size_t length, bool* ok) {
@@ -483,31 +463,31 @@ IntType ParseInteger(const CharType* chars, wtf_size_t length, bool* ok) {
 
 }  // namespace
 
+namespace {
+template <typename IntegerType>
+String IntegerToString(IntegerType value) {
+  IntegerToStringConverter<IntegerType> converter(value);
+  return String(converter.Characters8(), converter.length());
+}
+}  // namespace
+
 String String::Number(int value) {
-  return SignedToString(value);
+  return IntegerToString(value);
 }
 String String::Number(unsigned value) {
-  return UnsignedToString(value, false);
+  return IntegerToString(value);
 }
 String String::Number(int64_t value) {
-  return SignedToString(value);
+  return IntegerToString(value);
 }
 String String::Number(uint64_t value) {
-  return UnsignedToString(value, false);
+  return IntegerToString(value);
 }
 
 String String::Number(double value) {
-  if (std::isnan(value))
-    return "NaN";
-  if (std::isinf(value))
-    return value > 0 ? "Infinity" : "-Infinity";
-  if (value == 0)
-    return "0";  // 包括 -0，与 JS 一致
-  // C++17 std::to_chars：最短且可精确往返的表示（Ryu 算法），比 printf("%.17g") 快且短。
-  char buffer[32];
-  auto result = std::to_chars(buffer, buffer + sizeof(buffer), value);
-  DCHECK(result.ec == std::errc());
-  return String(buffer, static_cast<wtf_size_t>(result.ptr - buffer));
+  NumberToStringBuffer buffer;
+  size_t length = NumberToString(value, buffer);
+  return String(buffer, static_cast<wtf_size_t>(length));
 }
 
 int String::ToInt(bool* ok) const {
