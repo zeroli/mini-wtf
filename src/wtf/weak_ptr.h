@@ -16,6 +16,8 @@
 #ifndef WTF_WEAK_PTR_H_
 #define WTF_WEAK_PTR_H_
 
+#include <atomic>
+
 #include "wtf/allocator/allocator.h"
 #include "wtf/assertions.h"
 #include "wtf/ref_counted.h"
@@ -31,15 +33,19 @@ class WeakReferenceFlag : public RefCounted<WeakReferenceFlag> {
  public:
   bool IsValid() const {
     DCHECK(thread_checker_.CalledOnValidThread());
-    return is_valid_;
+    return is_valid_.load(std::memory_order_relaxed);
   }
+  // 可在任意线程调用：为 false 时一定已失效；为 true 时可能随即被另一线程失效。
+  bool MaybeValid() const { return is_valid_.load(std::memory_order_relaxed); }
   void Invalidate() {
     DCHECK(thread_checker_.CalledOnValidThread());
-    is_valid_ = false;
+    is_valid_.store(false, std::memory_order_relaxed);
   }
 
  private:
-  bool is_valid_ = true;
+  // 原子变量只是为了让 MaybeValid() 跨线程读取不构成数据竞争；
+  // 真正的"检查后使用"仍必须在绑定线程上进行。
+  std::atomic<bool> is_valid_{true};
   ThreadChecker thread_checker_;
 };
 
@@ -72,8 +78,8 @@ class WeakPtr {
     flag_ = nullptr;
     ptr_ = nullptr;
   }
-  // 不检查线程，只判断"可能有效"，可用于跨线程的快速过滤。
-  bool MaybeValid() const { return flag_ != nullptr; }
+  // 不检查线程，只判断"可能有效"，可用于跨线程的快速过滤：为 false 时一定已失效。
+  bool MaybeValid() const { return flag_ && flag_->MaybeValid(); }
 
  private:
   template <typename U>

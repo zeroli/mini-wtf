@@ -76,6 +76,9 @@ bool Release() { return ref_count_.fetch_sub(1, std::memory_order_acq_rel) == 1;
   使其他成员析构过程中不会再有人通过 WeakPtr 访问到半析构的对象。
 - 解引用失效的 WeakPtr 使用 `CHECK` 而不是 `DCHECK`——这属于"不成立就是安全漏洞"。
 
+> **勘误（Step 16）**：最初的 `MaybeValid()` 只判断 flag 指针非空，对象销毁后仍返回 true。
+> Step 16 将 `is_valid` 改为 `std::atomic<bool>`，`MaybeValid()` 跨线程读取该标志，详见 [16-functional.md](16-functional.md) 第 7 节。
+
 ## 测试
 
 `tests/ref_counted_test.cc`：拷贝/移动对计数的影响、自赋值、`release()` 后手动释放、
